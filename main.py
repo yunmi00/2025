@@ -3,7 +3,7 @@ import pandas as pd
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
 
-st.set_page_config(page_title="초등 아침밥 추천기", page_icon="🍚", layout="wide")
+st.set_page_config(page_title="초등·성인 아침밥 추천기", page_icon="🍽️", layout="wide")
 
 # ------------------------------
 # Utilities
@@ -54,32 +54,46 @@ def fmt(n: float, unit: str = "") -> str:
 # Values are approximate, compiled from common nutrition tables.
 # ------------------------------
 ing_db: Dict[str, Tuple[Nutrients, List[str]]] = {
-    # name: (Nutrients per 100g, allergens/tags)
+    # staples & dairy
     "현미밥": (Nutrients(153, 3.2, 1.2, 32.0, 2.8, 10, 0.6), []),
     "백미밥": (Nutrients(130, 2.4, 0.3, 28.0, 0.4, 10, 0.2), []),
-    "계란": (Nutrients(143, 12.6, 9.5, 0.7, 0.0, 56, 1.8), ["egg"]),
-    "두부": (Nutrients(76, 8.0, 4.8, 1.9, 0.3, 350, 5.4), ["soy"]),
     "우유": (Nutrients(64, 3.3, 3.6, 4.8, 0.0, 113, 0.0), ["milk"]),
     "그릭요거트": (Nutrients(97, 10.0, 5.0, 3.9, 0.0, 110, 0.0), ["milk"]),
+    "치즈": (Nutrients(402, 25.0, 33.0, 1.3, 0.0, 721, 0.7), ["milk"]),
+    # protein
+    "계란": (Nutrients(143, 12.6, 9.5, 0.7, 0.0, 56, 1.8), ["egg"]),
+    "두부": (Nutrients(76, 8.0, 4.8, 1.9, 0.3, 350, 5.4), ["soy"]),
+    "닭가슴살(구운)": (Nutrients(165, 31.0, 3.6, 0.0, 0.0, 15, 1.0), []),
+    "훈제연어": (Nutrients(117, 18.3, 4.3, 0.0, 0.0, 11, 0.5), ["fish"]),
+    "참치캔(물기제거)": (Nutrients(132, 29.0, 1.0, 0.0, 0.0, 10, 1.0), ["fish"]),
+    # grains & breads
     "식빵": (Nutrients(265, 9.0, 3.2, 49.0, 2.7, 100, 3.6), ["gluten"]),
     "오트밀": (Nutrients(379, 13.0, 7.0, 67.0, 10.0, 54, 4.7), ["gluten"]),
     "그라놀라": (Nutrients(420, 10.0, 12.0, 68.0, 6.0, 50, 3.0), ["nuts", "gluten"]),
+    # spreads & oils & condiments
     "땅콩버터": (Nutrients(588, 25.0, 50.0, 20.0, 6.0, 40, 1.9), ["nuts"]),
+    "올리브유": (Nutrients(884, 0.0, 100.0, 0.0, 0.0, 1, 0.0), []),
+    "참기름": (Nutrients(884, 0.0, 100.0, 0.0, 0.0, 1, 0.0), []),
+    "간장": (Nutrients(53, 8.1, 0.6, 4.9, 0.8, 33, 1.5), ["soy", "gluten"]),
+    "마요네즈": (Nutrients(680, 1.0, 75.0, 1.0, 0.0, 15, 0.2), ["egg"]),
+    "꿀": (Nutrients(304, 0.3, 0.0, 82.0, 0.2, 6, 0.4), []),
+    # fruits & veg
     "바나나": (Nutrients(89, 1.1, 0.3, 23.0, 2.6, 5, 0.3), []),
     "블루베리": (Nutrients(57, 0.7, 0.3, 14.5, 2.4, 6, 0.3), []),
     "딸기": (Nutrients(33, 0.7, 0.3, 8.0, 2.0, 16, 0.4), []),
     "사과": (Nutrients(52, 0.3, 0.2, 14.0, 2.4, 6, 0.1), []),
+    "아보카도": (Nutrients(160, 2.0, 15.0, 9.0, 7.0, 12, 0.6), []),
+    "방울토마토": (Nutrients(18, 0.9, 0.2, 3.9, 1.2, 10, 0.3), []),
+    "양상추": (Nutrients(15, 1.4, 0.2, 2.9, 1.3, 36, 0.5), []),
     "시금치": (Nutrients(23, 2.9, 0.4, 3.6, 2.2, 99, 2.7), []),
     "당근": (Nutrients(41, 0.9, 0.2, 10.0, 2.8, 33, 0.3), []),
     "양파": (Nutrients(40, 1.1, 0.1, 9.3, 1.7, 23, 0.2), []),
+    "사과": (Nutrients(52, 0.3, 0.2, 14.0, 2.4, 6, 0.1), []),
+    "고구마": (Nutrients(86, 1.6, 0.1, 20.0, 3.0, 30, 0.6), []),
     "김": (Nutrients(35, 5.0, 0.3, 5.1, 0.3, 70, 1.8), []),
-    "참치캔(물기제거)": (Nutrients(132, 29.0, 1.0, 0.0, 0.0, 10, 1.0), ["fish"]),
-    "올리브유": (Nutrients(884, 0.0, 100.0, 0.0, 0.0, 1, 0.0), []),
-    "꿀": (Nutrients(304, 0.3, 0.0, 82.0, 0.2, 6, 0.4), []),
-    "간장": (Nutrients(53, 8.1, 0.6, 4.9, 0.8, 33, 1.5), ["soy", "gluten"]),
-    "마요네즈": (Nutrients(680, 1.0, 75.0, 1.0, 0.0, 15, 0.2), ["egg"]),
-    "참기름": (Nutrients(884, 0.0, 100.0, 0.0, 0.0, 1, 0.0), []),
-    "치즈": (Nutrients(402, 25.0, 33.0, 1.3, 0.0, 721, 0.7), ["milk"]),
+    "김치": (Nutrients(15, 1.1, 0.5, 2.4, 1.6, 33, 2.5), []),
+    # nuts & seeds
+    "아몬드": (Nutrients(579, 21.0, 50.0, 22.0, 12.0, 269, 3.7), ["nuts"]),
 }
 
 # ------------------------------
@@ -91,7 +105,7 @@ Recipe = Dict[str, object]
 recipes: List[Recipe] = [
     {
         "id": "veggie_egg_fried_rice",
-        "title": "야채계란볶음밥 + 우유",
+        "title": "🥕🍳 야채계란볶음밥 + 우유",
         "ingredients": [
             ("현미밥", 180), ("계란", 100), ("당근", 40), ("양파", 40), ("시금치", 40), ("올리브유", 8), ("간장", 8), ("우유", 200)
         ],
@@ -105,7 +119,7 @@ recipes: List[Recipe] = [
     },
     {
         "id": "pb_banana_toast",
-        "title": "땅콩버터 바나나 토스트 + 우유",
+        "title": "🍞🥜🍌 땅콩버터 바나나 토스트 + 우유",
         "ingredients": [("식빵", 60), ("땅콩버터", 20), ("바나나", 80), ("우유", 200)],
         "steps": [
             "식빵을 굽고 땅콩버터를 펴 바름",
@@ -116,7 +130,7 @@ recipes: List[Recipe] = [
     },
     {
         "id": "yogurt_parfait",
-        "title": "요거트 파르페(그릭요거트+그라놀라+베리)",
+        "title": "🍓🥄 요거트 파르페(그릭요거트+그라놀라+베리)",
         "ingredients": [("그릭요거트", 150), ("그라놀라", 40), ("블루베리", 70), ("딸기", 70), ("꿀", 10)],
         "steps": [
             "컵에 요거트 → 베리 → 그라놀라 순으로 층 쌓기",
@@ -127,7 +141,7 @@ recipes: List[Recipe] = [
     },
     {
         "id": "tofu_scramble_toast",
-        "title": "두부 스크램블 + 토스트",
+        "title": "🌱🍞 두부 스크램블 + 토스트",
         "ingredients": [("두부", 150), ("양파", 40), ("시금치", 40), ("올리브유", 6), ("식빵", 60)],
         "steps": [
             "두부를 으깨서 양파·시금치와 함께 4~5분 볶기",
@@ -139,7 +153,7 @@ recipes: List[Recipe] = [
     },
     {
         "id": "apple_cinnamon_oatmeal",
-        "title": "사과 시나몬 오트밀",
+        "title": "🍎🥣 사과 시나몬 오트밀",
         "ingredients": [("오트밀", 50), ("사과", 120), ("우유", 200), ("꿀", 8)],
         "steps": [
             "우유를 끓이다가 오트밀 투입, 3분 저어가며 끓이기",
@@ -150,13 +164,81 @@ recipes: List[Recipe] = [
     },
     {
         "id": "mini_kimbap_tuna",
-        "title": "참치 미니김밥",
+        "title": "🍙🐟 참치 미니김밥",
         "ingredients": [("백미밥", 180), ("참치캔(물기제거)", 80), ("마요네즈", 12), ("김", 6)],
         "steps": [
             "참치와 마요네즈를 버무림",
             "김 위에 밥을 얇게 펴고 참치를 올려 돌돌 말아 한입 크기로 자르기",
         ],
         "tags": ["fish", "egg"],
+        "time": "8~10분",
+    },
+    # ---------------- Adult-friendly additions ----------------
+    {
+        "id": "avocado_egg_toast",
+        "title": "🥑🍳 아보카도 에그 토스트 + 방울토마토",
+        "ingredients": [("식빵", 60), ("아보카도", 80), ("계란", 100), ("방울토마토", 80)],
+        "steps": [
+            "식빵을 굽고 아보카도를 포크로 으깨서 올림",
+            "스크램블 또는 반숙후라이를 올리고 방울토마토 곁들임",
+        ],
+        "tags": ["gluten", "egg"],
+        "time": "7~9분",
+    },
+    {
+        "id": "chicken_salad_brownrice",
+        "title": "🥗🍚 닭가슴살 샐러드볼 + 현미밥",
+        "ingredients": [("닭가슴살(구운)", 150), ("양상추", 80), ("당근", 40), ("방울토마토", 80), ("올리브유", 8), ("현미밥", 150)],
+        "steps": [
+            "닭가슴살을 한입 크기로 썰고 채소와 버무리며 올리브유 소량 드레싱",
+            "현미밥과 함께 한 그릇으로 제공",
+        ],
+        "tags": [],
+        "time": "10~12분",
+    },
+    {
+        "id": "salmon_rice_bowl",
+        "title": "🍣🥑 훈제연어 라이스볼",
+        "ingredients": [("현미밥", 180), ("훈제연어", 100), ("아보카도", 60), ("김", 4), ("간장", 6)],
+        "steps": [
+            "따뜻한 밥 위에 연어와 아보카도 슬라이스를 올림",
+            "간장을 살짝 두르고 김가루를 뿌려 마무리",
+        ],
+        "tags": ["fish", "soy", "gluten"],
+        "time": "5~7분",
+    },
+    {
+        "id": "veggie_omelette_sweetpotato",
+        "title": "🍳🥔 야채 오믈렛 + 고구마",
+        "ingredients": [("계란", 120), ("양파", 40), ("시금치", 50), ("올리브유", 6), ("고구마", 150)],
+        "steps": [
+            "팬에 올리브유를 두르고 양파를 볶아 단맛을 내기",
+            "계란물에 시금치를 섞어 부어 반달 모양으로 접어 익히기",
+            "구운/삶은 고구마와 함께 제공",
+        ],
+        "tags": ["egg"],
+        "time": "12~14분",
+    },
+    {
+        "id": "overnight_oats",
+        "title": "🌙🥣 오버나이트 오트 + 아몬드",
+        "ingredients": [("오트밀", 50), ("우유", 200), ("아몬드", 15), ("사과", 100), ("꿀", 6)],
+        "steps": [
+            "전날 밤 밀폐용기에 오트밀과 우유를 섞어 냉장",
+            "아침에 사과 다이스와 아몬드, 꿀을 얹어 완성",
+        ],
+        "tags": ["milk", "gluten", "nuts"],
+        "time": "전날 2분 + 아침 2분",
+    },
+    {
+        "id": "light_kimchi_tuna_fried_rice",
+        "title": "🔥🍚 김치참치볶음밥(라이트)",
+        "ingredients": [("백미밥", 180), ("참치캔(물기제거)", 80), ("김치", 80), ("올리브유", 6), ("김", 4)],
+        "steps": [
+            "팬에 김치와 올리브유를 2~3분 볶아 산미를 날림",
+            "밥과 참치를 넣고 2분 더 볶은 뒤 김가루로 마무리",
+        ],
+        "tags": ["fish"],
         "time": "8~10분",
     },
 ]
@@ -188,11 +270,16 @@ def recipe_allergens(ing_list: List[Tuple[str, float]]) -> List[str]:
 
 
 # ------------------------------
-# Sidebar: child info & filters
+# Sidebar: person info & filters
 # ------------------------------
-st.sidebar.header("아이 정보")
-age = st.sidebar.select_slider("나이(만)", options=list(range(6, 13)), value=9)
-activity = st.sidebar.selectbox("활동 수준", ["낮음", "보통", "높음"], index=1)
+st.sidebar.header("섭취자 정보")
+mode = st.sidebar.radio("대상", ["어린이", "성인", "가족 전체"], index=2)
+if mode == "어린이":
+    age = st.sidebar.select_slider("나이(만)", options=list(range(6, 13)), value=9)
+    activity = st.sidebar.selectbox("활동 수준", ["낮음", "보통", "높음"], index=1)
+else:
+    age = None
+    activity = None
 
 st.sidebar.markdown("---")
 st.sidebar.subheader("제한/선호")
@@ -204,24 +291,28 @@ veg_pref = st.sidebar.checkbox("채식 위주로 보고 싶어요 (계란·유�
 st.sidebar.markdown("---")
 show_shopping = st.sidebar.checkbox("장보기 목록 보기", value=False)
 
-# Simple energy estimate (very rough)
-base_table = {
-    6: 1450, 7: 1550, 8: 1650, 9: 1750, 10: 1900, 11: 2050, 12: 2200
-}
-base = base_table.get(age, 1800)
-mult = {"낮음": 0.95, "보통": 1.0, "높음": 1.1}[activity]
-tee = int(base * mult)
-bf_target = int(tee * 0.25)
+# Energy targets
+if mode == "어린이":
+    base_table = {6: 1450, 7: 1550, 8: 1650, 9: 1750, 10: 1900, 11: 2050, 12: 2200}
+    base = base_table.get(age, 1800)
+    mult = {"낮음": 0.95, "보통": 1.0, "높음": 1.1}[activity]
+    tee = int(base * mult)
+    bf_target = int(tee * 0.25)
+    target_label = f"일일 {tee} kcal의 25%"
+else:
+    # 성인: 간단 기준 (여성 2000, 남성 2400 평균치의 25%) → 500~600 kcal 권장
+    bf_target = 550
+    target_label = "성인 일반 권장 25% 기준"
 
 st.sidebar.markdown(
-    f"**권장 아침 에너지 목표**: 약 **{bf_target} kcal** *(일일 {tee} kcal의 25% 기준)*"
+    f"**권장 아침 에너지 목표**: 약 **{bf_target} kcal** *({target_label})*"
 )
 
 # ------------------------------
 # Main
 # ------------------------------
-st.title("🍚 초등 아침밥 추천기")
-st.caption("간단한 조리법과 영양 정보, 칼로리 계산까지 한 번에!")
+st.title("🍽️ 초등·성인 아침밥 추천기")
+st.caption("간단 조리법, 영양 성분, 칼로리 계산 & 분량 조절까지!")
 
 # Filter recipes
 filtered: List[Recipe] = []
@@ -290,9 +381,9 @@ else:
                 if abs(adj_total.kcal - bf_target) <= 80:
                     st.success("아침 목표에 잘 맞는 분량이에요!")
                 elif adj_total.kcal < bf_target:
-                    st.info("조금 부족해요. 우유 100ml 또는 과일 1/2개를 추가해 보세요.")
+                    st.info("조금 부족해요. 우유 100ml/과일 1/2개/견과류 한 줌을 추가해 보세요.")
                 else:
-                    st.info("조금 많아요. 밥/빵을 소량 줄이거나 과잉 당류를 줄여 보세요.")
+                    st.info("조금 많아요. 밥/빵을 소량 줄이거나 당류 토핑을 줄여 보세요.")
 
     if show_shopping:
         st.markdown("---")
@@ -312,6 +403,6 @@ else:
 st.markdown(
     """
 > ℹ️ **주의**: 본 앱의 영양값은 일반 표준치 기반의 대략치로, 실제 제품 라벨과 차이가 있을 수 있습니다. 
-> 아lergy가 있는 경우 반드시 성분표를 확인해 주세요.
+> 알레르기가 있는 경우 반드시 성분표를 확인해 주세요.
     """
 )
